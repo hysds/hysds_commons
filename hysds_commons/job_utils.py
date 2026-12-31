@@ -99,8 +99,11 @@ def run_type_conversion(wire, val):
     Run a conversion from the input string to a known type
     @param wire: hysds-wiring record
     @param val: value to convert
-    @returns: type converted value
+    @returns: type converted value; a value that is not a string is returned unchanged
     """
+    # Values that already have a JSON type (e.g. a hysds-io default of false or 2000) need no conversion
+    if val is not None and not isinstance(val, str):
+        return val
     # Unspefied types are text
     param_type = wire.get("type", "text")
     # Unfilled optional parameters get the empty string as a converted type
