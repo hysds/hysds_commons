@@ -16,7 +16,8 @@
       "max_retries": 1, "retry_on": ["offline", "worker"],
       "deps": [],
       "in": {"orbit_id": {"source": ["$.inputs.orbit_id"]}},
-      "out": ["l0b_files"]
+      "out": ["l0b_files"],
+      "optional_out": []
     },
     "l1a": {
       "job_type": "job-radiometer-l1a:v3.2", "queue": "radiometer-large",
@@ -25,7 +26,8 @@
       "in": {"l0b_file": {"source": ["$.find_l0b.l0b_files"]},
              "ancillary_version": {"source": ["$.inputs.ancillary_version"]}},
       "scatter": {"input": "l0b_file", "threshold": 0.95},
-      "out": ["l1a_file"]
+      "out": ["l1a_file"],
+      "optional_out": []
     },
     "l1b": {
       "job_type": "job-radiometer-l1b:v3.2", "queue": "radiometer-default",
@@ -33,21 +35,24 @@
       "deps": ["l1a"],
       "in": {"l1a_files": {"source": ["$.l1a.l1a_file"], "link_merge": "merge_flattened", "pick": "all_non_null"},
              "orbit_id": {"source": ["$.inputs.orbit_id"]}},
-      "out": ["l1b_file"]
+      "out": ["l1b_file"],
+      "optional_out": []
     },
     "l1c": {
       "job_type": "job-radiometer-l1c:v3.2", "queue": "radiometer-default",
       "max_retries": 1, "retry_on": ["offline", "worker"],
       "deps": ["l1b"],
       "in": {"l1b_file": {"source": ["$.l1b.l1b_file"]}},
-      "out": ["l1c_file"]
+      "out": ["l1c_file"],
+      "optional_out": []
     },
     "make_browse": {
       "job_type": "job-radiometer-browse:v1.0", "queue": "radiometer-default",
       "max_retries": 1, "retry_on": ["offline", "worker"],
       "deps": ["l1c"],
       "in": {"l1c_file": {"source": ["$.l1c.l1c_file"]}},
-      "out": ["browse_png"]
+      "out": ["browse_png"],
+      "optional_out": []
     },
     "l2smp": {
       "job_type": "job-radiometer-l2smp:v2.0", "queue": "radiometer-default",
@@ -55,14 +60,16 @@
       "deps": ["l1c"],
       "in": {"l1c_file": {"source": ["$.l1c.l1c_file"]},
              "ancillary_version": {"source": ["$.inputs.ancillary_version"]}},
-      "out": ["product"]
+      "out": ["product"],
+      "optional_out": []
     },
     "qa_check": {
       "job_type": "job-radiometer-l2smp-qa:v1.0", "queue": "radiometer-default",
       "max_retries": 1, "retry_on": ["offline", "worker"],
       "deps": ["l2smp"],
       "in": {"product": {"source": ["$.l2smp.product"]}},
-      "out": ["deliver", "reprocess", "reject", "qa_score"]
+      "out": ["deliver", "reprocess", "reject", "qa_score"],
+      "optional_out": []
     },
     "reprocess_l2smp": {
       "job_type": "job-radiometer-l2smp:v2.0", "queue": "radiometer-default",
@@ -71,7 +78,8 @@
       "when": "$.qa_check.reprocess",
       "in": {"l1c_file": {"source": ["$.l1c.l1c_file"]},
              "ancillary_version": {"source": ["$.inputs.reprocess_ancillary_version"]}},
-      "out": ["product"]
+      "out": ["product"],
+      "optional_out": []
     },
     "reject": {
       "halt": {"status": "failed", "reason": "L2SMP failed QA"},
@@ -86,7 +94,8 @@
       "in": {"product": {"source": ["$.reprocess_l2smp.product", "$.l2smp.product"], "pick": "first_non_null"},
              "browse": {"source": ["$.make_browse.browse_png"]},
              "orbit_id": {"source": ["$.inputs.orbit_id"]}},
-      "out": ["receipt"]
+      "out": ["receipt"],
+      "optional_out": []
     }
   },
   "outputs": {

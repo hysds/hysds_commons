@@ -955,3 +955,14 @@ class TestHook:
         assert _validate_compiled({"anything": 1})  # rejected by validate_spec2
         res = compile_cwl(radiometer_bytes())
         assert res.ok and _validate_compiled(res.spec) == []
+
+
+def test_optional_out_records_which_step_outputs_may_be_missing():
+    wf = base()
+    wf["outputs"] = {"r": {"type": "File", "outputSource": "a/f"}}
+    wf["steps"]["a"] = {"run": op("job-a:v1", {"x": "string"},
+                                  {"f": "File", "o1": "File?", "o2": ["null", "string"], "a": "File[]"}),
+                        "in": {"x": "x"}, "out": ["f", "o1", "o2", "a"]}
+    res = compile_(wf)
+    assert res.ok, res.errors
+    assert res.spec["steps"]["a"]["optional_out"] == ["o1", "o2"]

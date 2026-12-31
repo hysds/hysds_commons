@@ -206,6 +206,9 @@ def _check_step(spec, sid, step, errors):
         _check_ref(spec, step["when"], "%s.when" % where, sid, errors)
     if halt:
         return
+    unknown = sorted(set(step.get("optional_out") or []) - set(step.get("out") or []))
+    if unknown:
+        errors.append("%s.optional_out: not listed in 'out': %s" % (where, unknown))
     scatter = step.get("scatter")
     if isinstance(scatter, dict):
         if scatter.get("input") not in ins:

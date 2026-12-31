@@ -6,7 +6,8 @@ the run's recorded step results). The three cases are kept apart:
 * step *absent* from ``settled``: not settled yet, a ``WorkflowRefError`` (engine bug or a bad ref);
 * step ``skipped``: every output is ``None`` (B3, no cascade);
 * step ``completed``: ``outputs[name]`` is the value (may legitimately be ``None``, e.g. a failed
-  scatter item); a missing ``name`` is a ``WorkflowRefError`` (the job did not write it).
+  scatter item); a missing ``name`` is a ``WorkflowRefError`` (the job did not write it;
+  see :func:`settle_step_outputs` for what is checked when the job completes).
 
 Order per input (§6.4): link_merge -> pick -> step ``default`` -> ``op_defaults``. A step default
 never rescues ``first_non_null`` / ``the_only_non_null`` errors; ``all_non_null`` never yields null.
@@ -131,6 +132,18 @@ def resolve_entry(entry, settled, run_inputs, what="input", null_ok=False):
     if value is None and "default" in entry:
         value = copy.deepcopy(entry["default"])
     return value
+
+
+def settle_step_outputs(step, outputs):
+    """The outputs a successful job of ``step`` settles with, as ``(outputs, missing)``: optional names it did
+    not return are added as ``None``; ``missing`` lists the required names (in ``out``, not in
+    ``optional_out``) it did not return. A spec compiled without ``optional_out`` records no optionality, so
+    its outputs are returned unchanged and nothing is missing."""
+    optional = step.get("optional_out")
+    if optional is None:
+        return outputs, []
+    missing = [n for n in step.get("out") or [] if n not in optional and outputs.get(n) is None]
+    return dict(outputs, **{n: outputs.get(n) for n in optional}), missing
 
 
 def resolve_step_inputs(step, settled, run_inputs):
