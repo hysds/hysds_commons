@@ -104,7 +104,8 @@
             "threshold": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
           }
         },
-        "out": {"$ref": "#/definitions/names"}
+        "out": {"$ref": "#/definitions/names"},
+        "optional_out": {"$ref": "#/definitions/names"}
       }
     },
     "halt_step": {

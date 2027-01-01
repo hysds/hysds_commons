@@ -148,6 +148,8 @@ def _emit_step(model, st, warnings):
     if tag and tag.get("tag"):
         out["tag"] = tag["tag"]
     out["out"] = list(st["out"])
+    # always written: its presence tells the runtime to require every other name in ``out``
+    out["optional_out"] = [o for o in st["out"] if o in st["op_outputs"] and st["op_outputs"][o].optional]
     return out
 
 

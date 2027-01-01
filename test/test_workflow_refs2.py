@@ -387,3 +387,14 @@ def test_step_input_all_null_pick_still_errors():
         with pytest.raises(WorkflowRefError):
             resolve_step_inputs({"in": {"p": {"source": ["$.sk.o"], "link_merge": "merge_flattened", "pick": pick}}},
                                 SETTLED, INPUTS)
+
+
+def test_settle_step_outputs():
+    from hysds_commons.workflow_refs2 import settle_step_outputs
+
+    step = {"out": ["a", "b"], "optional_out": ["b"]}
+    assert settle_step_outputs(step, {"a": 1}) == ({"a": 1, "b": None}, [])
+    assert settle_step_outputs(step, {"a": [], "b": False}) == ({"a": [], "b": False}, [])
+    assert settle_step_outputs(step, {"x": 1})[1] == ["a"]
+    assert settle_step_outputs(step, {"a": None})[1] == ["a"]
+    assert settle_step_outputs({"out": ["a"]}, {"x": 1}) == ({"x": 1}, [])  # spec without optionality
